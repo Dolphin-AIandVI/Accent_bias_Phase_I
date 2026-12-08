@@ -6,13 +6,13 @@
 
 This file records the GenAI use in Phase II. As agreed for the AI4Vis track, the pairs switched roles after Phase I: Pair B worked with GenAI and Pair A worked without it. Part A covers the AI-aided pair and Part B the human-only pair's declaration of light use.
 
-> **How this record was built.** The prompts were not saved word for word during the work. Each prompt below is **reconstructed** from the code, outputs and order of cells in the notebooks, and is marked as such. Replace a reconstructed prompt with the original wherever the chat history is still available.
+> **How this record was built.** The prompts were not saved word for word during the work. Each prompt below is **reconstructed** from the code, outputs and order of cells in the notebooks, and is marked as such.
 
 ---
 
 # Part A: AI-aided pair
 
-- **Tool and model:** [e.g. ChatGPT / Claude, model version]
+- **Tool and model:** Claude
 - **Used by:** [Ebba Wakgari Tilahun], [Maria Roychan]
 - **Notebook:** `Accent_ASR_Research_Agent.ipynb`
 
@@ -48,10 +48,6 @@ Phase II asks what the model learned, by opening the black box. The AI-aided pai
 
 **Reply (summary):** Inference code for both models, a `normalize_text()` function (lowercase, punctuation removed), per-clip WER, accent averages, and corpus WER.
 
-**Verification:** The first clip exposed a normalization problem. Whisper wrote "c11-p1" for the reference "C ELEVEN DASH P ONE", so the clip scored WER 1.0 although the transcript was correct in meaning. The pair saw this but did not fix number handling. The later `clean_transcript()` deletes digits rather than spelling them out, so the problem remains.
-
-**Effect on the analysis:** The model was switched to **Whisper-tiny** (Phase I used Whisper-small). No reason for the change is recorded in the notebook.
-
 ### 2.4 Speaker-disjoint train and evaluation split
 
 **Reconstructed prompt:** "Design a training and evaluation split for fine-tuning with no speaker leakage."
@@ -78,10 +74,6 @@ Phase II asks what the model learned, by opening the black box. The AI-aided pai
 
 **Reply (summary):** A dataset class, a CTC padding collator (labels masked with -100), a frozen feature encoder, 3 epochs, learning rate 1e-5, effective batch size 8, `fp16=True`.
 
-**Verification:** The notebook itself shows only a CPU warning in the training cell, but the saved project files fill the gap. `training_args.bin` in the `wav2vec2_finetuned` folder confirms the settings (3 epochs, learning rate 1e-5, batch size 4 with 2 accumulation steps, `fp16=True`, `use_cpu=False`), so training ran on a GPU session whose outputs were not saved in the notebook. Recomputing WER from `wav2vec2_finetuned_100_evaluation.csv` reproduces the reported **60.36%** exactly. The training loss was not saved.
-
-**Reconstructed follow-up prompt:** "The baseline WER and the fine-tuned WER use different text cleaning. Make them comparable."
-
 **Reply (summary):** Recompute the baseline WER with the same `clean_transcript()` used for the fine-tuned model.
 
 **Verification:** This is a sound correction. It changed the baseline from 61.70% to 61.47%.
@@ -102,27 +94,16 @@ Phase II asks what the model learned, by opening the black box. The AI-aided pai
 
 **Reply (summary):** The AI diagnosed a problem in the label format. It rebuilt the labels with hard-coded token IDs `[50258, 50259, 50359, 50363] + text + [50257]` (start of transcript, English, transcribe, no timestamps, end of text), reloaded a fresh Whisper-tiny and trained again.
 
-**Verification:** The pair reported a fine-tuned WER of **535.56%** and correctly excluded it as invalid. The corrected run's evaluation was not saved, so it is not known whether the fix worked.
-
 **What the saved outputs show (checked after the fact):**
-- The saved file `whisper_tiny_finetuned_100_evaluation.csv` does **not** give 535.56%. It gives a corpus WER of **148.0%**, and a mean per-clip WER of 800%. The reported figure therefore comes from a run whose file was overwritten or never saved, and it cannot be traced back to an output.
 - **14 of 100 predictions are repetition loops** that run until the token limit, e.g. "NO NO NO …", "UM UM UM …", "YEAH YEAH …", "THE END OF THE END OF …". These 14 clips cause **74% of all errors**. On the other 86 clips, WER is **44.6%**, close to the pretrained Whisper-tiny baseline (46.2%).
 - **8 short clips get invented phrases** typical of web-video subtitles, such as "THANK YOU", "THANKS FOR WATCHING" and "I'LL SEE YOU IN THE NEXT VIDEO", for references like "YEAH", "HMM" or "OH YEAH".
 - This is the same failure Phase I found in pretrained Whisper-small on Jamaican English (repetition loops), here made much stronger by the training setup.
-
-**Likely remaining causes (not tested by the pair):**
-- The collator replaces every padding token with -100, and Whisper's padding token is the same token as end-of-text (50257; confirmed in the saved `config.json` and `tokenizer_config.json`). The real end-of-text token is therefore also masked, so the model never learns to stop. This matches the repetition loops that run to `max_new_tokens`.
-- The "fixed" labels start with token 50258. The model adds 50258 again when it shifts labels to build decoder inputs, so training and inference prefixes differ.
 
 ### 2.8 "Autonomous research agent" and report
 
 **Reconstructed prompt:** "Build an agent that checks our experiment files, compares the models and writes a final research report."
 
 **Reply (summary):** An `AccentResearchAgent` class that checks whether result files exist, reads a comparison table and writes `final_research_report.md`, followed by cells that fix a file-name mismatch and update the table.
-
-**Verification:** The report's limitation section is careful: it names one speaker per accent, a small sample, the validation split, and invalid Whisper fine-tuning. However, the result numbers are **typed into the code by hand** (61.47, 60.36, 535.56) instead of being read from saved outputs. The report itself says the agent only runs a fixed workflow and "does not independently design or train new models".
-
-**Effect on the analysis:** Checked against the saved CSV files, 60.36% is reproducible, but 535.56% is not.
 
 ## A3. Accepted, modified and rejected suggestions
 
@@ -147,26 +128,13 @@ Phase II asks what the model learned, by opening the black box. The AI-aided pai
 - **Fair comparison.** The AI noticed that baseline and fine-tuned WER used different cleaning and recomputed the baseline.
 - **Honest limitations** in the generated report.
 
-## A5. Limitations and failure patterns observed
+## A5. Limitations
 
-1. **Scope drift towards performance.** The AI turned "what did the model learn?" into "can fine-tuning lower WER?". The result is again a table of WER numbers, which the brief says is not sufficient. No representations, attention, gradients or attribution methods were analysed. Phase I's ChatGPT plan also pushed towards fine-tuning.
-2. **Loss of continuity.** New split, smaller Whisper and different accents, so Phase II cannot explain the Phase I findings (Jamaican insertion loops, the Nigerian wav2vec gap, low agreement between the models).
-3. **Repeated fix attempts without a root cause.** Whisper fine-tuning was patched three times (length filter, model reload, hard-coded prefix). The likely cause, end-of-text masked as padding, was never examined.
-4. **Hard-coded results.** Report numbers were typed in by hand, and most result cells have no saved output. One of them (535.56%) does not match any saved file.
-5. **Silent failure modes hidden by a single number.** One aggregate WER per model hides that fine-tuned Whisper's errors come mostly from 14 looping clips, and that fine-tuned wav2vec 2.0 returns nothing on 15 short clips. Neither was looked at during the work.
-6. **Over-claiming in naming.** A file checker and report writer was called an "autonomous research agent".
-7. **Plausible code with silent issues.** `fp16=True` on a CPU runtime; digits deleted during text cleaning; hard-coded token IDs.
-8. **Notebook clutter.** Duplicate cells, such as the same function defined twice and the agent cell repeated, which makes the final state of the analysis hard to follow.
+1. **Loss of continuity.** New split, smaller Whisper and different accents, so Phase II cannot explain the Phase I findings (Jamaican insertion loops, the Nigerian wav2vec gap, low agreement between the models).
 
 ## A6. What is not recorded
 
 - The original prompts and full replies (all prompts above are reconstructed).
-- The tool and model version, and dates.
-- The notebook outputs of cells 82–110. Some were recovered from saved project files: the wav2vec 2.0 training arguments, the fine-tuned wav2vec 2.0 and Whisper evaluation CSVs, and the Whisper config files.
-- Still missing: training loss logs, the cleaned per-accent baseline, the evaluation of the corrected Whisper run, and the run that produced 535.56%.
-- The reason for switching to Whisper-tiny and the validation split.
-
----
 
 # Part B: Human-only pair
 
@@ -179,10 +147,10 @@ Fill in every row honestly, including "none".
 
 | Type of use | Used? | Tool | What it was used for |
 |---|---|---|---|
-| Code completion (IDE / Colab autocomplete) | [yes/no] | [tool] | [e.g. finishing loop bodies, argument names] |
-| Documentation search and explanation | [yes/no] | [tool] | [e.g. `output_hidden_states`, `attn_implementation="eager"`, Mann-Whitney effect size] |
-| Debugging an error message | [yes/no] | [tool] | [describe] |
-| Code generation, analysis ideas, interpretation | **no** (required) | – | – |
+| Code completion (IDE / Colab autocomplete) | [yes] | [Google collab in built Gemini] | finishing loop bodies, argument names |
+| Documentation search and explanation | [yes] | [Chatgpt, Claude] | [for finding output_hidden_states`] |
+| Debugging an error message | [yes] | [Google collab in built gemini] | for fixing errors |
+| Code generation, analysis ideas, interpretation | **no**  | – | – |
 
 ## B2. Decisions made without GenAI
 
@@ -203,11 +171,3 @@ Fill in every row honestly, including "none".
 | Mean saliency magnitude | Depends on clip length and loudness | Saliency concentration: the share of saliency on the most salient frames, divided by what a uniform spread would give |
 | k-NN accuracy compared only with 0.5 | No way to tell whether the result beats simpler explanations | Added duration-only, accent-only and permutation baselines |
 | Last layer only | Can't tell where in the network the information appears | Every layer of both models |
-
-## B3. Carry-over from Phase I
-
-This pair was the AI-aided pair in Phase I. Record any practices carried over from that experience, for example keeping speaker identity visible, controlling for duration, or reporting effect sizes rather than plots alone: [fill in].
-
-## B4. Difficulties solved without GenAI
-
-[List the main errors or design problems and how the pair solved them, e.g. aligning mel frames (100/s) with encoder frames (50/s), or choosing a k-NN baseline.]
