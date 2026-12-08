@@ -14,7 +14,7 @@ This file records the GenAI use in Phase II. As agreed for the AI4Vis track, the
 
 - **Tool and model:** Claude
 - **Used by:** [Ebba Wakgari Tilahun], [Maria Roychan]
-- **Notebook:** `Accent_ASR_Research_Agent.ipynb`
+- **Notebook:** `AI_aided_accent_bias Phase 1.ipynb`
 
 ## A1. Context
 
