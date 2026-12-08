@@ -5,7 +5,7 @@
 
 **Project:** Accent bias in wav2vec 2.0 and Whisper on the EdAcc dataset
 
-This reflection compares the Phase II work of our two pairs. After Phase I the pairs switched roles: Pair B used Generative AI actively and Pair A worked without it. The comparison is based on the notebooks, the saved output files and our experience of the work. Limitations of both pairs are collected in section 9. Section 12 looks across both phases.
+This reflection compares the Phase II work of our two pairs. After Phase I the pairs switched roles: Pair B used Generative AI actively and Pair A worked without it. The comparison is based on the notebooks, the saved output files and our experience of the work. Limitations of both pairs are collected in section 9. Section 11 looks across both phases.
 
 ---
 
