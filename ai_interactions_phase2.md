@@ -1,7 +1,7 @@
 # AI Interactions Record: Phase II
 
-**AI-aided pair (Phase II):** [Ebba Wakgari Tilahun, K52207605] · [Maria Roychan, K12440895]
-**Human-only pair (Phase II):** [Sheikh Farzah, K12557094] · [Justice Ezirim Ndubuisi, K12341139]
+**AI-aided pair (Phase II):** [Sheikh Farzah, K12557094] · [Maria Roychan, K12440895]
+**Human-only pair (Phase II):** [Ebba Wakgari Tilahun] · [Justice Ezirim Ndubuisi, K12341139]
 **Project:** Accent bias in wav2vec 2.0 and Whisper on the EdAcc dataset
 
 This file records the GenAI use in Phase II. As agreed for the AI4Vis track, the pairs switched roles after Phase I: Pair B worked with GenAI and Pair A worked without it. Part A covers the AI-aided pair and Part B the human-only pair's declaration of light use.
@@ -13,8 +13,8 @@ This file records the GenAI use in Phase II. As agreed for the AI4Vis track, the
 # Part A: AI-aided pair
 
 - **Tool and model:** Claude
-- **Used by:** [Ebba Wakgari Tilahun], [Maria Roychan]
-- **Notebook:** `AI_aided_accent_bias Phase 1.ipynb`
+- **Used by:** [Sheikh Farzah], [Maria Roychan]
+- **Notebook:** `AI_aided_accent_bias Phase 2.ipynb`
 
 ## A1. Context
 
