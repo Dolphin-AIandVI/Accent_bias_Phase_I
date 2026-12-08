@@ -1,7 +1,7 @@
 # AI Reflection and Comparative Analysis: Phase II (Final)
 
-**AI-aided pair (Phase II):** [Ebba Wakgari Tilahun, K52207605] · [Maria Roychan, K12440895]
-**Human-only pair (Phase II):** [Sheikh Farzah, K12557094] · [Justice Ezirim Ndubuisi, K12341139]
+**AI-aided pair (Phase II):** [Sheikh Farzah, K12557094] · [Maria Roychan, K12440895]
+**Human-only pair (Phase II):** [Ebba Wakgari Tilahun, K52207605] · [Justice Ezirim Ndubuisi, K12341139]
 
 **Project:** Accent bias in wav2vec 2.0 and Whisper on the EdAcc dataset
 
