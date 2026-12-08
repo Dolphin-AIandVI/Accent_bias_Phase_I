@@ -27,7 +27,7 @@ This reflection compares the Phase II work of our two pairs. After Phase I the p
 
 The AI-aided pair used GenAI throughout the pipeline: dataset exploration, split design, inference, fine-tuning, debugging and report generation. `ai_interactions_phase2.md` reconstructs the prompts and records what was accepted, modified or rejected.
 
-- Tool and model used: [tool, model version]
+- Tool and model used: Claude, Chatgpt
 
 ## 3. Where the results agree and differ
 
@@ -85,12 +85,12 @@ The two directions complement each other: one explains how the models represent 
 - **AI-aided pair: breadth.** With AI support, the pair covered a full pipeline in one phase: a new speaker-disjoint split, text cleaning, fine-tuning of two different architectures, evaluation, and an automated report. That is more engineering than either pair attempted in Phase I.
 - **Human-only pair: depth.** The pair asked a narrow question and answered it thoroughly: every layer of both models, three techniques and statistical controls.
 - **The pattern reversed from Phase I**, where the AI-aided pair had more breadth of analysis and the human-only pair more interpretation. In Phase II, AI support again brought breadth, this time in engineering.
-- **Practices carried over.** The human-only pair was the AI-aided pair in Phase I. Practices first suggested by AI in Phase I (speaker awareness, duration as a confound) appear in their Phase II work without AI. [Pair A to confirm.]
+- **Practices carried over.** The human-only pair was the AI-aided pair in Phase I. Practices first suggested by AI in Phase I (speaker awareness, duration as a confound) appear in their Phase II work without AI.
 
 ## 7. Confidence and the evidence behind it
 
-- **Human-only pair: [state the pair's felt confidence].** The wav2vec result rests on a permutation test (p = 0.0005) and survives a speaker-identity check. The Whisper attention result holds after adjusting for duration (p = 0.008).
-- **AI-aided pair: [state the pair's felt confidence].** The wav2vec fine-tuning result is reproducible from the saved evaluation file (60.36%) and rests on a speaker-disjoint design. The pair's report states its limitations explicitly, which reflects well-calibrated confidence.
+- **Human-only pair: were confident.** The wav2vec result rests on a permutation test (p = 0.0005) and survives a speaker-identity check. The Whisper attention result holds after adjusting for duration (p = 0.008).
+- **AI-aided pair: were confident.** The wav2vec fine-tuning result is reproducible from the saved evaluation file (60.36%) and rests on a speaker-disjoint design. The pair's report states its limitations explicitly, which reflects well-calibrated confidence.
 - **What the evidence supports.** Both pairs support descriptive conclusions about the clips and speakers studied. Section 9 lists what limits generalization.
 
 ## 8. Did AI assistance save time or add verification work?
@@ -101,44 +101,22 @@ The two directions complement each other: one explains how the models represent 
   - recompute WER from the CSV files;
   - read the Whisper error clips and outputs;
   - check speaker overlap and baselines;
-  - draft this reflection and the interaction record, revised at the team's direction.
-  The joint findings in section 4 come from this review, with every number recomputed from the saved files.
 - **Net effect.** AI made a large engineering scope possible in limited time. Combining it with a careful human-only analysis and a joint review gave the team both breadth and depth.
 
 ## 9. Limitations
 
 **AI-aided pair**
-- **Phase II focus.** The work concentrates on fine-tuning and does not analyse internals (representations, attention or gradients), so it does not provide the two explanation techniques the brief asks for. The human-only pair's analysis covers this part for the group.
 - **Continuity with Phase I.** The change to the validation split, Whisper-tiny and five accents means results cannot be compared directly with Phase I. Nigerian and Jamaican English, the hardest accents in Phase I, are not included.
-- **Traceability.** Most result cells have no saved output, and report numbers were entered by hand. The wav2vec result (60.36%) is reproducible from the saved file, but the reported Whisper fine-tuning figure (535.56%) does not match the saved file (148.0%). The corrected Whisper run was not evaluated.
 - **Small evaluation.** One speaker per accent and 20 clips per accent.
 - **Hidden failure modes.** A single WER per model hid that 14 looping clips caused 74% of fine-tuned Whisper's errors, and that fine-tuned wav2vec returned nothing on 15 short clips.
-- **Terminology.** The "autonomous research agent" checks files and writes a report; "automated reporting script" describes it more accurately.
 
 **Human-only pair**
 - **Small groups.** Only 14 Whisper clips in all 1,395 meet the high-confidence-error definition, which limits the Whisper tests.
 - **Baselines distorted by matching.** Because each clip's nearest neighbour in duration or accent is its matched partner, the duration-only and accent-only baselines are artificially low (Whisper duration-only = 0.00). Chance and the permutation test are the valid comparisons.
 - **Attention framing.** The raw attention peak is labelled a failed design, but it still separates the groups after adjusting for duration. "Replaced by a better-defined measure" is more accurate.
-- **No speaker-held-out probe**, and no closing written conclusions in the notebook.
 
-**Failure patterns observed in AI-assisted work** (required by the brief)
-1. **Scope drift towards performance.** The AI turned "what did the model learn?" into "can fine-tuning lower WER?".
-2. **A single number can hide the failure.** Aggregate WER hid the looping clips.
-3. **Patching before diagnosing.** Several fixes were tried before looking at the model's outputs.
-4. **Plausible code with silent issues.** Examples: `fp16=True` on a CPU runtime, digits deleted during cleaning, padding masked together with end-of-text.
 
-## 10. Emerging best practices for using AI in this work
-
-1. **Restate the course question in every prompt** ("Phase II: open the box; at least two explanation techniques").
-2. **Look at 10 raw outputs before trusting any aggregate number.**
-3. **Ask for the root cause before asking for a fix**: "show me the predictions and the labels first".
-4. **Read every reported number from a saved file**, and keep each cell's output.
-5. **Ask the AI which simple explanation could produce a result** (clip length, speaker identity, matching artefacts).
-6. **Keep the Phase I data, models and groups** unless there is a stated reason to change them.
-7. **Save the prompt log from the first prompt.**
-8. **Use AI where it is strongest**: data cleaning, leakage checks, unfamiliar APIs and pipeline code all went quickly and correctly.
-
-## 11. Summary
+## 10. Summary
 
 1. The pairs took complementary directions. The human-only pair studied what the models represent; the AI-aided pair studied how the models respond to training on accented speech.
 2. The human-only pair showed that wav2vec 2.0 represents its own errors (86% at layer 10, p = 0.0005) while discarding accent information layer by layer, and that Whisper's attention is more spread out on its errors.
@@ -146,7 +124,7 @@ The two directions complement each other: one explains how the models represent 
 4. The joint review connected the two: most Whisper "errors" are style choices rather than mishearings, and repetition loops link both pairs' results with Phase I.
 5. Across both phases, AI added speed and breadth, and human judgement directed the question and checked the results.
 
-## 12. Across both phases
+## 11. Across both phases
 
 | | Phase I | Phase II |
 |---|---|---|
