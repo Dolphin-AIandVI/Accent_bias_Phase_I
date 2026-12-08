@@ -28,12 +28,6 @@ and explain them in depth, for example:
 - Do the two models fail in different ways (substitutions vs. deletions vs. insertions)?
 - Does model confidence track correctness equally well for every accent?
 
-### Research questions (draft, to be agreed by the group)
-
-1. [Q1: e.g. WER by accent, controlling for speaker]
-2. [Q2: e.g. where do the two models disagree?]
-3. [Q3: e.g. is confidence calibrated across accents?]
-
 ### Phase II goal
 
 Open the models and explain the Phase I behaviour:
@@ -97,12 +91,9 @@ speakers with many different accents, with speaker, L1 and gender metadata.
 
 | Role | Accents |
 |---|---|
-| **Focus** | Nigerian English |
 | **Baseline** | Mainstream US English |
-| Others | Kenyan, Ghanaian, Jamaican, Indian, Southern British, Irish |
+| Accents | Nigerian, Kenyan, Ghanaian, Jamaican, Indian, Southern British, Irish |
 
-Other accents in EdAcc (e.g. Italian, Romanian, Indonesian, Catalan, French) were left
-out so that the project stays on English varieties. [Confirm this was intentional.]
 
 ### Sampling
 
@@ -139,10 +130,8 @@ Clips are sampled **per accent**. This balances clip counts, **not speakers**.
 2. Filter (accent list, ≥3 reference words), sample per accent, apply the duration cap.
 3. Load both models and processors.
 4. Score every clip with both models. The run saves every 25 clips and can resume.
-5. Save results to `edacc_two_model_predictions.csv`.
-6. [Analysis: see section 6.]
 
-Runtime: about 4 hours on CPU for 1,422 clips (a GPU runtime is recommended).
+Runtime: about 4 hours on CPU for 1,422 clips.
 
 ### Output columns
 
@@ -154,35 +143,7 @@ Runtime: about 4 hours on CPU for 1,422 clips (a GPU runtime is recommended).
 
 ---
 
-## 5. Repository layout
-
-```
-.
-├── README.md
-├── suppl.md                                  # optional: extra figures and findings
-├── phase1/
-│   ├── AI_aided_accent_bias.ipynb
-│   ├── Human_only_accent_bias.ipynb
-│   ├── ai_interactions.md                    # Phase I AI record (Pair A)
-│   └── ai_reflection_midpoint.md
-├── phase2/
-│   ├── Accent_ASR_Research_Agent.ipynb       # AI-aided pair (Pair B)
-│   ├── phase2_human_pair_revised.ipynb       # human-only pair (Pair A), final version
-│   ├── Human_pair_phase_2.ipynb              # human-only pair, first version
-│   ├── ai_interactions_phase2.md             # Phase II AI record (both pairs)
-│   └── ai_reflection_phase2.md               # final reflection
-├── data/
-│   ├── edacc_two_model_predictions.csv       # Phase I raw predictions
-│   ├── edacc_asr_results.csv                 # Phase I per-clip metrics (Phase II input)
-│   └── edacc_acoustic_features.csv
-└── results/
-    ├── phase2_outputs/                       # human-only pair: figures and CSV files
-    └── finetuning/                           # AI-aided pair: evaluation CSV files and report
-```
-
-[Adjust the paths to match the repository.]
-
-## 6. Phase I analysis plan (black-box only)
+## 5. Phase I analysis plan (black-box only)
 
 - [ ] Normalize texts, compute WER by accent **and by speaker**, with uncertainty
 - [ ] Error-type breakdown (substitution / deletion / insertion), disfluency handling
@@ -192,13 +153,13 @@ Runtime: about 4 hours on CPU for 1,422 clips (a GPU runtime is recommended).
 - [ ] Input-side properties: duration, speech rate, audio quality, gender, L1, word rarity
 - [ ] Explain *why* error-heavy groups differ, e.g. sub-groups and what distinguishes them
 
-## 7. Phase II: what did the models learn?
+## 6. Phase II: what did the models learn?
 
 The pairs switched roles after Phase I. Pair A (human-only) analysed the models' internals; Pair B (AI-aided) studied how the models change when fine-tuned on accented speech.
 
-### 7.1 Human-only pair: inside the models
+### 6.1 Human-only pair: inside the models
 
-**Notebook:** `phase2_human_pair_revised.ipynb` (input: `edacc_asr_results.csv` and `edacc_acoustic_features.csv` from Phase I)
+**Notebook:** `Human_only_accent_bias Phase 2.ipynb` (input: `edacc_asr_results.csv` and `edacc_acoustic_features.csv` from Phase I)
 
 **Groups (per model, from Phase I):**
 - `high_conf_error`: confidence z-score > 0.5 and WER ≥ 0.5
@@ -225,9 +186,9 @@ The pairs switched roles after Phase I. Pair A (human-only) analysed the models'
 | Saliency concentration does not differ between groups | Duration-adjusted p = 0.69 |
 | The two techniques agree clip by clip | Spearman +0.53 (p = 0.004) between attention spread and saliency concentration |
 
-### 7.2 AI-aided pair: fine-tuning on accented speech
+### 6.2 AI-aided pair: fine-tuning on accented speech
 
-**Notebook:** `Accent_ASR_Research_Agent.ipynb`
+**Notebook:** `AI_aided_accent_bias Phase 2.ipynb`
 
 **Setup**
 - **Data:** EdAcc validation split, with `IGNORE_TIME_SEGMENT_IN_SCORING` clips, annotation tags (`<LAUGH>`, `<DTMF>`, …) and empty transcripts removed.
@@ -252,12 +213,12 @@ Overall baselines use the same text cleaning as the fine-tuned model. The per-ac
 - Fine-tuning improves wav2vec 2.0 by 1.1 points overall.
 - Whisper fine-tuning produced invalid outputs (repetition loops) and is excluded from the comparison. The cause is in the label setup: Whisper's padding token is the same as its end-of-text token (50257), so masking padding hid the stop signal.
 
-### 7.3 Findings that connect both pairs
+### 6.3 Findings that connect both pairs
 
 - **Most Whisper "errors" are style choices, not mishearings.** Of Whisper-small's 14 high-confidence errors, 7 are tidy-ups of conversational speech ("YES YES YES" → "Yes"), 2 are number formatting ("F C THREE TWO P TWO" → "FC32P2"), 2 are repetition loops and 3 are real mishearings. This explains why Whisper's encoder shows no error separation, and why Whisper deletes more than it substitutes (deletion rate 0.44 vs substitution rate 0.10). wav2vec 2.0's errors are mostly misrecognized words (substitution rate 0.40).
 - **Repetition loops are Whisper's characteristic failure.** They appear on Jamaican English in Phase I, among the Phase II Whisper errors, and in 14 of 100 fine-tuned Whisper-tiny outputs.
 
-### 7.4 Caveats
+### 6.4 Caveats
 
 - Groups are small (14–28 pairs) and come from few speakers. A rule using speaker identity alone predicts the error group with about 0.55 accuracy, below the probe's 0.86, but the probe does not hold out whole speakers.
 - The duration-only and accent-only k-NN baselines are artificially low on matched pairs. Chance and the permutation test are the valid comparisons.
@@ -265,7 +226,7 @@ Overall baselines use the same text cleaning as the fine-tuned model. The per-ac
 
 AI use and its effects are documented in `ai_interactions_phase2.md` and `ai_reflection_phase2.md`.
 
-## 8. Setup
+## 7. Setup
 
 ```bash
 pip install -q "transformers>=4.44" datasets jiwer wordfreq librosa soundfile accelerate
@@ -280,9 +241,9 @@ Key libraries: `transformers`, `datasets`, `torch`, `librosa`, `soundfile`, `jiw
 - Phase II human-only analysis runs on CPU. It decodes only the 79 matched clips; set `SMOKE_TEST = True` to test with 4 pairs.
 - Fine-tuning (AI-aided pair) needs a GPU runtime (`fp16=True`).
 
-## 9. Team
+## 8. Team
 
 | Pair | Members | Phase I role | Phase II role |
 |---|---|---|---|
-| A | Sheikh Farzah, Justice Ezirim Ndubuisi | AI-aided | Human-only |
-| B | Ebba Wakgari Tilahun, Maria Roychan | Human-only | AI-aided |
+| A | Ebba Wakgari Tilahun, Justice Ezirim Ndubuisi | AI-aided | Human-only |
+| B | Sheikh Farzah, Maria Roychan | Human-only | AI-aided |
