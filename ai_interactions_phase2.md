@@ -118,8 +118,6 @@ Phase II asks what the model learned, by opening the black box. The AI-aided pai
 | First Whisper fine-tune (reported 535.56% WER; saved file gives 148.0%) | Rejected | Invalid output: repetition loops caused by the label and padding setup |
 | Hard-coded prefix fix for Whisper labels | Accepted, not verified | No saved evaluation output |
 | Research agent and auto-generated report | Accepted, modified | Numbers entered by hand; claims toned down in the final version |
-| Fine-tuning as the Phase II method | Accepted | See A5: it does not meet the brief's "open the box" requirement |
-
 ## A4. Strengths observed
 
 - **Data hygiene.** The AI found and removed ignore-segments, annotation tags and empty transcripts, and added CTC length checks. Phase I had missed all of these.
