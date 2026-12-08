@@ -1,6 +1,6 @@
 # AI Interactions Record: AI-aided pair, Phase I
 
-**AI-aided pair:** [Sheikh Farzah, K12557094] · [Justice Ezirim Ndubuisi, K12341139]
+**AI-aided pair:** [Ebba Wakgari Tilahun_K52207605] · [Justice Ezirim Ndubuisi, K12341139]
 **Project:** Accent bias in wav2vec 2.0 and Whisper on the EdAcc dataset
 
 This file records the GenAI interactions that influenced the AI-aided pair's Phase I analysis, and what they show about the strengths and limits of GenAI assistance. It combines the records of both pair members: one member's saved ChatGPT conversation (research planning) and the other member's prompts, reply summaries and verification notes for Claude (pipeline and analysis).
@@ -20,7 +20,7 @@ In Phase I we treated wav2vec 2.0 and Whisper as black boxes. We wanted a reprod
 ## 2. Research planning with ChatGPT
 
 - **Tool and model:** ChatGPT
-- **Used by:** [Sheikh Farzah]
+- **Used by:** Ebba Wakgari Tilahun, K52207605
 
 ### Prompts
 
